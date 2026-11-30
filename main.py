@@ -14,6 +14,7 @@ HOW_TO_PLAY = "how to play"
 GAME = "game"
 GAME_OVER = "game over"
 PAUSED = "paused"
+ARE_YOU_SURE = "are you sure"
 
 ENEMY_SPAWN_SECONDS = 1.5
 
@@ -47,6 +48,7 @@ class Bullet(arcade.Sprite):
 
     def __init__(self, x, y):
         super().__init__(BULLET_IMAGE, scale=0.8)
+        self.angle = -90
         self.center_x = x
         self.center_y = y
         self.change_y = 5
@@ -134,10 +136,10 @@ class Menu(arcade.View):
 
     def on_key_press(self, key, modifiers):
         if key == arcade.key.DOWN:
-            self.selected = (self.selected + 1) % len(MENU_OPTIONS)   # wrap around
+            self.selected = (self.selected + 1) % len(MENU_OPTIONS)
         elif key == arcade.key.UP:
             self.selected = (self.selected - 1) % len(MENU_OPTIONS)
-        elif key == arcade.key.ENTER:
+        elif key == arcade.key.ENTER or arcade.key.SPACE:
             self.choose()
 
     def choose(self):
@@ -231,13 +233,25 @@ class Game(arcade.View):
 
         if self.state == PAUSED:
             arcade.draw_lrbt_rectangle_filled(100, 700, 430, 500, arcade.color.BLUE)
+            arcade.draw_lrbt_rectangle_filled(100, 700, 100, 430, arcade.color.BLACK)
             arcade.draw_line(100, 500, 100, 100, arcade.color.GRAY, 1)
             arcade.draw_line(100, 100, 700, 100, arcade.color.GRAY, 1)
             arcade.draw_line(700, 100, 700, 500, arcade.color.GRAY, 1)
             arcade.draw_line(700, 500, 100, 500, arcade.color.GRAY, 1)
-            arcade.draw_text("PAUSED", 110, 450, arcade.color.GREEN, 40)
-            arcade.draw_text("C FOR CONTINUE", 110, 400, arcade.color.GREEN, 18)
-            arcade.draw_text("M FOR MENU", 110, 350, arcade.color.GREEN, 18)
+            arcade.draw_text("Paused", 110, 450, arcade.color.GREEN, 40)
+            arcade.draw_text("C for Continue", 110, 400, arcade.color.GREEN, 18)
+            arcade.draw_text("M for Menu", 110, 350, arcade.color.GREEN, 18)
+
+        if self.state == ARE_YOU_SURE:
+            arcade.draw_lrbt_rectangle_filled(100, 700, 430, 500, arcade.color.BLUE)
+            arcade.draw_lrbt_rectangle_filled(100, 700, 100, 430, arcade.color.BLACK)
+            arcade.draw_line(100, 500, 100, 100, arcade.color.GRAY, 1)
+            arcade.draw_line(100, 100, 700, 100, arcade.color.GRAY, 1)
+            arcade.draw_line(700, 100, 700, 500, arcade.color.GRAY, 1)
+            arcade.draw_line(700, 500, 100, 500, arcade.color.GRAY, 1)
+            arcade.draw_text("Are you sure?", 110, 450, arcade.color.GREEN, 40)
+            arcade.draw_text("Your progress will not be saved.", 110, 400, arcade.color.GREEN, 18)
+            arcade.draw_text("Y/N", 110, 350, arcade.color.GREEN, 18)
 
     def on_update(self, delta_time):
         if self.player is None:
@@ -315,8 +329,12 @@ class Game(arcade.View):
             if key == arcade.key.C:
                 self.state = GAME
             elif key == arcade.key.M:
-                self.state = MENU
+                self.state = ARE_YOU_SURE
+        elif self.state == ARE_YOU_SURE:
+            if key == arcade.key.Y:
                 self.window.show_view(Menu())
+            elif key == arcade.key.N:
+                self.state = PAUSED
 
     def on_key_release(self, key, modifiers):
         if self.player is None:
